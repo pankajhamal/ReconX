@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { getBatches, getSummary } from "./api";
+import Assistant from "./components/Assistant";
 import Charts from "./components/Charts";
 import ResultsTable from "./components/ResultsTable";
 import SummaryCards from "./components/SummaryCards";
@@ -55,6 +56,7 @@ export default function App() {
             <SummaryCards summary={summary} />
             <Charts summary={summary} />
           </section>
+          <Assistant batchId={batchId} />
           <ResultsTable batchId={batchId} />
         </>
       )}

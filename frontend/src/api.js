@@ -43,3 +43,11 @@ export function getResults(batchId, filters) {
 export function reportUrl(batchId) {
   return `${API_URL}/reconciliation/batches/${batchId}/report`;
 }
+
+export function askAssistant(batchId, question) {
+  return request("/assistant/ask", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ batch_id: batchId, question }),
+  });
+}

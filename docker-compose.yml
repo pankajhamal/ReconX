@@ -17,6 +17,8 @@ services:
     environment:
       DATABASE_URL: postgresql://reconx:reconx@db:5432/reconx
       FRONTEND_URL: http://localhost:5173
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}  # taken from the .env file next to this one
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
     ports:
       - "8000:8000"
     volumes:
