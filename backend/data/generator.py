@@ -23,18 +23,18 @@ PAYMENT_METHODS = ["WALLET", "CARD", "BANK_TRANSFER"]
 
 # How many internal transactions get each scenario (total = 1,000).
 SCENARIOS = {
-    "MATCHED": 700,
-    "AMOUNT_MISMATCH": 100,
-    "MISSING_PROVIDER": 50,
-    "DUPLICATE": 40,
-    "STATUS_MISMATCH": 40,
-    "PENDING": 30,
-    "CURRENCY_MISMATCH": 20,         # edge case
+    "MATCHED": 500,
+    "AMOUNT_MISMATCH": 200,
+    "MISSING_PROVIDER": 150,
+    "DUPLICATE": 30,
+    "STATUS_MISMATCH": 50,
+    "PENDING": 20,
+    "CURRENCY_MISMATCH": 30,         # edge case
     "AMOUNT_AND_STATUS_MISMATCH": 20,  # edge case: two flags on one transaction
 }
 
 # Provider records that have no internal record at all.
-MISSING_INTERNAL_COUNT = 30
+MISSING_INTERNAL_COUNT = 20
 
 
 def random_amount():

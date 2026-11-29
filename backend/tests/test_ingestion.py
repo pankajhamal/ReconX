@@ -2,6 +2,7 @@ from pathlib import Path
 
 from app.services.ingestion import parse_internal_csv, parse_provider_csv
 from app.services.reconciliation import reconcile
+from data.generator import build_records
 from data.generator import main as generate
 
 HEADER = "transaction_id,reference,amount,currency,status,payment_method,created_at\n"
@@ -64,6 +65,8 @@ def test_generated_files_are_valid():
     provider, errors = parse_provider_csv((folder / "provider_transactions.csv").read_text())
     assert errors == []
 
-    assert len(internal) == 1000
-    assert len(provider) == 1020
-    assert len(reconcile(internal, provider)) == 1030
+    # Compare with what the generator built, so any scenario numbers work.
+    expected_internal, expected_provider, truth = build_records()
+    assert len(internal) == len(expected_internal)
+    assert len(provider) == len(expected_provider)
+    assert len(reconcile(internal, provider)) == len(truth)
