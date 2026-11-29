@@ -12,6 +12,8 @@ class Settings(BaseSettings):
 
     database_url: str = "postgresql://reconx:reconx@localhost:5432/reconx"
     frontend_url: str = "http://localhost:5173"
+    gemini_api_key: str = ""  # from Google AI Studio; the assistant is off without it
+    gemini_model: str = "gemini-3.5-flash-lite"
 
 
 settings = Settings()

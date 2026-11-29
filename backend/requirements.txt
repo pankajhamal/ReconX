@@ -5,4 +5,5 @@ psycopg[binary]
 pandas
 python-multipart
 pydantic-settings
+google-genai
 pytest
