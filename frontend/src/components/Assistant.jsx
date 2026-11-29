@@ -1,65 +1,101 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { askAssistant } from "../api";
 
 const EXAMPLES = [
+  "Tell me about ReconX",
   "How many transactions failed?",
   "Which discrepancy category has the highest financial impact?",
   "Why was TXN-1001 flagged?",
-  "Summarize the reconciliation results.",
 ];
 
-// Ask the AI assistant one question about the selected batch.
+// Chat button at the bottom-right that opens a chat with the AI assistant.
+// Each question is answered on its own, about the selected batch.
 export default function Assistant({ batchId }) {
+  const [open, setOpen] = useState(false);
+  const [messages, setMessages] = useState([]); // { from: "user" | "bot" | "error", text }
   const [question, setQuestion] = useState("");
-  const [answer, setAnswer] = useState("");
-  const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const bottomRef = useRef(null);
 
-  async function handleAsk(text) {
-    setQuestion(text);
-    setAnswer("");
-    setError("");
+  // Start a new chat when another batch is selected.
+  useEffect(() => {
+    setMessages([]);
+  }, [batchId]);
+
+  // Keep the newest message in view.
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView();
+  }, [messages, busy, open]);
+
+  async function send(text) {
+    if (!text.trim() || busy) return;
+    setQuestion("");
+    setMessages((list) => [...list, { from: "user", text }]);
     setBusy(true);
     try {
       const result = await askAssistant(batchId, text);
-      setAnswer(result.answer);
+      setMessages((list) => [...list, { from: "bot", text: result.answer }]);
     } catch (err) {
-      setError(err.message);
+      setMessages((list) => [...list, { from: "error", text: err.message }]);
     }
     setBusy(false);
   }
 
   return (
-    <section className="panel">
-      <h2>3. Ask the assistant</h2>
+    <>
+      {open && (
+        <div className="chat-window">
+          <div className="chat-header">
+            <span>ReconX Assistant · Batch #{batchId}</span>
+            <button className="chat-close" onClick={() => setOpen(false)}>
+              ✕
+            </button>
+          </div>
 
-      <form
-        className="ask-row"
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (question.trim()) handleAsk(question);
-        }}
-      >
-        <input
-          placeholder="Ask about this batch, e.g. Why was TXN-1005 flagged?"
-          value={question}
-          onChange={(e) => setQuestion(e.target.value)}
-        />
-        <button type="submit" disabled={busy}>
-          {busy ? "Thinking..." : "Ask"}
-        </button>
-      </form>
+          <div className="chat-messages">
+            {messages.length === 0 && (
+              <>
+                <p className="bubble bot">Hi! Ask me about ReconX or about this batch's results.</p>
+                <div className="examples">
+                  {EXAMPLES.map((example) => (
+                    <button key={example} className="example" onClick={() => send(example)}>
+                      {example}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+            {messages.map((message, i) => (
+              <p key={i} className={`bubble ${message.from}`}>
+                {message.text}
+              </p>
+            ))}
+            {busy && <p className="bubble bot">Thinking...</p>}
+            <div ref={bottomRef} />
+          </div>
 
-      <div className="examples">
-        {EXAMPLES.map((example) => (
-          <button key={example} className="example" disabled={busy} onClick={() => handleAsk(example)}>
-            {example}
-          </button>
-        ))}
-      </div>
+          <form
+            className="chat-input"
+            onSubmit={(e) => {
+              e.preventDefault();
+              send(question);
+            }}
+          >
+            <input
+              placeholder="Type a question..."
+              value={question}
+              onChange={(e) => setQuestion(e.target.value)}
+            />
+            <button type="submit" disabled={busy}>
+              Send
+            </button>
+          </form>
+        </div>
+      )}
 
-      {answer && <p className="answer">{answer}</p>}
-      {error && <p className="error">{error}</p>}
-    </section>
+      <button className="chat-button" onClick={() => setOpen(!open)} title="Ask the assistant">
+        {open ? "✕" : "💬"}
+      </button>
+    </>
   );
 }

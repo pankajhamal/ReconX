@@ -56,8 +56,8 @@ export default function App() {
             <SummaryCards summary={summary} />
             <Charts summary={summary} />
           </section>
-          <Assistant batchId={batchId} />
           <ResultsTable batchId={batchId} />
+          <Assistant batchId={batchId} />
         </>
       )}
     </main>
