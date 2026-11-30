@@ -2,7 +2,6 @@ fastapi
 uvicorn
 sqlalchemy
 psycopg[binary]
-pandas
 python-multipart
 pydantic-settings
 google-genai
