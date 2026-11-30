@@ -22,7 +22,7 @@ services:
     ports:
       - "8000:8000"
     volumes:
-      - ./backend/data/generated:/app/data/generated  # generated CSVs appear on your computer
+      - ./backend/data:/app/data  # the generator runs your latest code, and its CSVs appear on your computer
     depends_on:
       db:
         condition: service_healthy  # wait until Postgres accepts connections
